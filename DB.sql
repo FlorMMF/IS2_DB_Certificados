@@ -32,6 +32,8 @@ CREATE TABLE certificados(
     id_certificado INT PRIMARY KEY AUTO_INCREMENT,
     id_participacion INT NOT NULL,
     fecha_emision DATE DEFAULT (CURRENT_DATE),
-    plantilla BLOB,
+    formato TEXT NOT NULL,
+    plantilla varchar(50),
     FOREIGN KEY (id_participacion) REFERENCES participaciones(id_participacion)
 );
+
