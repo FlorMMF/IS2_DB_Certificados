@@ -32,7 +32,7 @@ def agregar_persona(nombre, correo):
     except mysql.connector.Error as err:
         return False,f"Error al registrar"
     
-def cambiar_persona(nombre, correo, id):
+def cambiar_persona(nombre, correo, id_persona):
     conexion = conectar_db()
     if not conexion:
         return False, "Error al conectar con la base de datos"
@@ -41,27 +41,27 @@ def cambiar_persona(nombre, correo, id):
 
         cursor = conexion.cursor()
 
-        cursor.execute("SELECT id FROM personal WHERE id = %s", (id,))
-        if cursor.fetchone() is None:
-            cursor.close()
-            conexion.close()
+        cursor.execute("SELECT id_persona FROM personal WHERE id_persona = %s", (id_persona,))
+        resultado = cursor.fetchone()
+        if resultado is None:
             return False, "No se encontró el usuario con el ID especificado"
         cursor.execute(
-            "UPDATE personal SET nombre = %s, correo = %s WHERE id = %s",
-            (nombre, correo, id)
+            "UPDATE personal SET nombre = %s, correo = %s WHERE id_persona = %s",
+            (nombre, correo, id_persona)
         )
 
         if cursor.rowcount == 0:
-            cursor.close()
-            conexion.close()
-            return False, "No se encontró el usuario con ese ID"
-        
+            return False, "No se pudo actualizar el usuario"
+
         conexion.commit()
-        cursor.close()
-        conexion.close()
-        return True, "Usuario registrado con éxito"
+        return True, "Usuario actualizado con éxito"
     except mysql.connector.Error as err:
-        return False,f"Error al registrar"
+        return False, f"Error al actualizar: {err}"
+    finally:
+        if cursor:
+            cursor.close()
+        if conexion:
+            conexion.close()
     
 def agregar_evento(nombre_evento, fecha_evento, organizador):
     conexion = conectar_db()
@@ -153,7 +153,7 @@ def cambiar_participacion(id_persona, id_evento, rol, id):
     except mysql.connector.Error as err:
         return False,f"Error al registrar"
     
-def emitir_certificado(id_participacion, tipo_certificado, formato):
+def emitir_certificado(id_participacion,formato, plantilla):
     conexion = conectar_db()
     if not conexion:
         return False, "Error al conectar con la base de datos"
@@ -161,15 +161,16 @@ def emitir_certificado(id_participacion, tipo_certificado, formato):
     try:
         cursor = conexion.cursor()
         cursor.execute(
-            "INSERT INTO certificados(id_participacion, tipo_certificado,formato) VALUES (%s, %s, %s)",
-            (id_participacion, tipo_certificado ,formato)
+            "INSERT INTO certificados(id_participacion,formato,plantilla) VALUES (%s, %s, %s)",
+            (id_participacion,formato,plantilla)
         )
         conexion.commit()
         cursor.close()
         conexion.close()
         return True, "Certificado registrado con éxito"
     except mysql.connector.Error as err:
-        return False,f"Error al registrar"
+        return False,f"Error al registrar certificado"
+    
     
 
 def buscar_persona(id_persona):
